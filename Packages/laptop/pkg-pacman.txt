@@ -28,6 +28,7 @@ fd
 firefox
 fzf
 git
+github-cli
 go
 grim
 grub
@@ -69,6 +70,7 @@ nvtop
 openbsd-netcat
 os-prober
 otf-codenewroman-nerd
+pacman-contrib
 pavucontrol
 pipewire-alsa
 pipewire-jack
@@ -83,6 +85,7 @@ qt6-wayland
 resvg
 rofi
 rsync
+rtkit
 rust
 rust-src
 sddm
@@ -92,6 +95,7 @@ sof-firmware
 starship
 sudo
 swaync
+trash-cli
 ttf-dejavu
 ttf-jetbrains-mono-nerd
 ttf-liberation
@@ -100,12 +104,14 @@ unzip
 uv
 uwsm
 vim
+vnstat
 vulkan-intel
 vulkan-nouveau
 vulkan-radeon
 waybar
 wf-recorder
 wget
+wireless-regdb
 wl-clipboard
 wofi
 wpa_supplicant
@@ -115,10 +121,11 @@ xf86-video-amdgpu
 xf86-video-ati
 xf86-video-nouveau
 yazi
+yt-dlp
 zip
 zoxide
 zram-generator
 zsh
 zsh-autosuggestions
 zsh-syntax-highlighting
-# Exported on 2026-11-02_23:52
+# Exported on 2026-11-26_23:34

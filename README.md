@@ -11,19 +11,25 @@
 </p>
 
 <p align="center">
-  <img src="./Docs/fastfetch.png" width="48%" alt="fastfetch in kitty with the MPRIS popup open">
-  <img src="./Docs/wallpaper.png" width="48%" alt="wallset wallpaper picker">
+  <img src="./Docs/demo.gif" width="97%" alt="Quick panel toggling keep-awake, dragging the volume capsule, then pausing and resuming in the MPRIS popup">
 </p>
 
 <p align="center">
-  <img src="./Docs/rofi.png" width="48%" alt="rofi screenshot applet">
-  <img src="./Docs/script.png" width="48%" alt="deploy.sh deploy output">
+  <img src="./Docs/theming.jpg" width="48%" alt="The same desktop under four wallpapers, each recolored by matugen">
+  <img src="./Docs/panels.jpg" width="48%" alt="Quick panel and volume popup over btop and Neovim">
+</p>
+
+<p align="center">
+  <img src="./Docs/wallpaper.jpg" width="48%" alt="wallset wallpaper picker with image previews">
+  <img src="./Docs/script.jpg" width="48%" alt="deploy.sh deploy output">
 </p>
 
 ##  Features
 
 - **Wallpaper-driven theming** — pick a wallpaper, the whole desktop recolors itself via [matugen](https://github.com/InioX/matugen) (Material You), light or dark
 - **Custom MPRIS popup** — cover art and playback controls for every open player, plus per-app volume, one click from the bar
+- **Quick panel** — click the Arch icon for quick-settings tiles (light/dark, keep awake, …); each tile is a drop-in script, so adding one needs no rebuild
+- **Volume popup** — a capsule slider for the default output that swells and glows while dragged, with mute in the capsule and 1% scroll steps
 - **Workspace overview** — a fullscreen grid of live window thumbnails
 - **Screenshot applet** — desktop/window/area/timed shots, screen recording, and scroll capture that stitches a scrolling page into one tall PNG
 - **Themed lock screen** — hyprlock recolored from the wallpaper, with hypridle handling the idle dim/lock/blank/suspend schedule
@@ -54,7 +60,7 @@
 config/      → ~/.config/…        (hypr, kitty, nvim, waybar, swaync, matugen, rofi, uwsm, fastfetch, wallpapers)
 config/hosts/→ per-machine values (one dir per profile — see config/hosts/README.md)
 local/bin/   → ~/.local/bin/…     (wallset, wallset-backend, gpu-mode, prime-run — deploy-only)
-programs/    → ~/.local/bin/…     (mpris-popup, scrollstitch — sources, built by deploy.sh)
+programs/    → ~/.local/bin/…     (mpris-popup, quick-panel, volume-popup, scrollstitch — sources, built by deploy.sh)
 system/      → /etc/…             (udev + systemd units, copied by hand with sudo)
 bashrc/zshrc → ~/.bashrc, ~/.zshrc
 Packages/    → exported package lists, one dir per host profile

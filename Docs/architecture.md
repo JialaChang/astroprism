@@ -11,7 +11,7 @@ errors to stderr.
 | Script | What it does |
 |---|---|
 | `deploy.sh backup` | Copies every target to `*.backup`; run it before `deploy` if you want a safety copy |
-| `deploy.sh build` | Compiles `programs/mpris-popup` (cargo) and `programs/scrollstitch` (go); each is stamped with a hash of its sources and build command, so an unchanged tree skips the compiler |
+| `deploy.sh build` | Compiles `programs/mpris-popup`, `programs/quick-panel` and `programs/volume-popup` (cargo) and `programs/scrollstitch` (go); each is stamped with a hash of its sources and build command, so an unchanged tree skips the compiler |
 | `deploy.sh deploy [profile]` | `build`, then repo → system: configs into `~/.config`, the built binaries and `local/bin/` into `~/.local/bin`, dotfiles into `~`, the host profile on top, then reload Hyprland and swaync and restart hypridle and waybar |
 | `sync.sh` | System → repo: pulls `~/.config` and the shell rc files back (needs `rsync`) and re-exports package lists. Run it before committing; `local/bin/` is left out on purpose — see below |
 | `pkg.sh export` | Writes explicitly-installed packages to `Packages/<profile>/` (debug pkgs excluded) |
@@ -52,6 +52,10 @@ for three seconds: it subscribes to `swaync-client -s`, and while the panel is o
 cursor against the panel's rectangle, derived from the layer geometry, `control-center-width` and
 `gaps_out`. A `flock` on a file in `$XDG_RUNTIME_DIR` keeps a second copy from starting.
 
+The bar's bell (`custom/swaync`) follows `swaync-client -swb`: its `alt` picks one of four icons (no
+notifications, some, Do Not Disturb, DND with some waiting) and its `class` the colour. Left click opens
+the panel, right click toggles DND.
+
 ## Waybar MPRIS popup
 
 A GTK popup with cover art and playback controls, in Rust under `programs/mpris-popup/` (`art`,
@@ -69,6 +73,59 @@ Volume is per app, not MPRIS `Volume` (which Firefox ignores): `audio.rs` finds 
 streams through `pactl`, by bus PID or else by app name, and `pactl subscribe` keeps the slider in step
 with outside changes. The slider lives in a second layer surface beside the popup, because a GTK3
 Popover can't draw outside its parent window.
+
+The controls follow M3 Expressive: play/pause is a circle while paused and a squircle while playing, and
+buttons squish to a smaller radius while pressed, all as CSS transitions on `border-radius`. The cover's
+corners morph the same way (rounder while playing), but GTK3 CSS can't clip a `GtkImage`, so `art.rs`
+keeps the unrounded cover and re-rounds it on a 16 ms timer with an ease-out-back curve.
+
+## Waybar quick panel
+
+Clicking the Arch icon (`custom/nix`) opens a quick-settings panel, in Rust under `programs/quick-panel/`.
+`deploy.sh` builds it and installs it to `~/.local/bin/quick-panel`; a second click closes it, as does
+moving the pointer away for three seconds or pressing Esc. A header shows the host name and uptime, with a
+power button that opens the rofi powermenu. Below it the tiles sit two per row as M3 Expressive pills: an
+icon bubble, then a label over a state line; an active tile and its bubble morph from pill to squircle.
+
+Tiles are not compiled in. Each executable in `config/waybar/quick-panel/tiles/` is one tile, ordered by
+file name. The panel runs `<tile> status`, which prints
+`{"icon": "…", "label": "…", "sub": "…", "active": bool, "close": bool}` (`sub` is the optional state
+line, e.g. "On" or "Dark"), and runs `<tile> toggle` on click. Toggles
+run off the GTK main loop and the tile re-reads its status when the toggle exits. `close: true` means the
+panel closes and the toggle runs detached in its own session, for actions like the theme switch that
+restart waybar. To add a feature, drop a new script in that directory; no rebuild is needed.
+
+Keep-awake (`config/waybar/scripts/keep-awake.sh`) holds a `systemd-inhibit --what=idle:sleep`, which
+hypridle honours, so the screen is not dimmed or locked and the machine does not suspend. Closing the lid
+still suspends. While the inhibitor is held, the Arch icon turns `@tertiary` (it is refreshed by `signal: 8`);
+the icon has no tooltip, so the colour is the only sign.
+
+## Waybar volume popup
+
+Left-clicking the volume module opens `programs/volume-popup/`; right-click still opens pavucontrol, and
+the module has no tooltip. The popup shows the default sink's name and level over a capsule slider,
+capped at 100% like the bar's scroll. It talks to `wpctl` and follows outside changes through
+`pactl subscribe`. Sends are debounced, and change events that arrive mid-drag or just after its own send
+are ignored so they don't fight the drag. It centres itself under the cursor (`hyprctl cursorpos`), so it
+lands under the module on either host without a per-host margin.
+
+The capsule is drawn with cairo in `capsule.rs`, not a `GtkScale`. The fill is the level and never gets
+narrower than the speaker circle at its left end, which toggles mute when clicked. Scrolling moves it 1%
+per notch, and touchpad deltas are summed into notches. While dragged it swells from 22 to 28 px with a
+spring and a soft glow, animated on the frame clock. CSS couldn't do this: animating `min-height`
+relayouts every frame (choppy, and the overshoot resized the window), and a `box-shadow` swell left a seam
+at the old edge with the glow clipped square. The drawing area reserves room for the swell and glow, so
+the window never resizes. Colours are looked up from the `@define-color` palette that `volume-popup.css`
+imports, so they follow matugen.
+
+## Waybar styling notes
+
+- `custom/*` modules: waybar sets `:hover` on the module's box, but the `#custom-name` id sits on the
+  label inside it, and GTK3 doesn't pass hover down. Style hover as `box:hover > #custom-name`.
+- A `/*` inside a CSS comment (e.g. writing `custom/*`) is a parse error in GTK, and the whole
+  stylesheet fails to load, which takes waybar down with it.
+- The GTK theme falls back to the built-in Adwaita (`adw-gtk3` isn't installed), and its `button:hover`
+  adds a text shadow that reads as blur. The popups' CSS resets `text-shadow` and `-gtk-icon-shadow`.
 
 ## Waybar workspaces
 
