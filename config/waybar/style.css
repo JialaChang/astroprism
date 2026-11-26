@@ -63,6 +63,11 @@ window#waybar {
   font-size: 18px;
 }
 
+#custom-nix.awake {
+  border-top-color: @tertiary;
+  color: @tertiary;
+}
+
 #custom-theme-toggle {
   border-top: 3px solid @primary;
   color: @secondary;
@@ -125,7 +130,7 @@ window#waybar {
   transition: color 0.2s ease;
 }
 
-#workspaces-bar #custom-taskview:hover {
+#workspaces-bar box:hover > #custom-taskview {
   color: @tertiary;
 }
 
@@ -201,6 +206,21 @@ window#waybar {
   border-top: 3px solid @primary;
 }
 
+#custom-swaync.notification,
+#custom-swaync.inhibited-notification {
+  color: @primary;
+}
+
+#custom-swaync.dnd-none,
+#custom-swaync.dnd-inhibited-none {
+  color: @on_surface_variant;
+}
+
+#custom-swaync.dnd-notification,
+#custom-swaync.dnd-inhibited-notification {
+  color: @tertiary;
+}
+
 #tray {
   border-top: 3px solid @on_surface_variant;
 }
@@ -221,11 +241,12 @@ window#waybar {
 }
 
 /* Hover washes in each module's accent; cava and workspaces-bar left out. */
-#custom-nix:hover,
-#custom-theme-toggle:hover,
+/* custom modules: waybar sets :hover on the parent box, not the named label. */
+box:hover > #custom-nix,
+box:hover > #custom-theme-toggle,
 #pulseaudio:hover,
 #mpris:hover,
-#custom-swaync:hover {
+box:hover > #custom-swaync {
   background-image: linear-gradient(to bottom,
     alpha(@primary, 0.20),
     alpha(@primary, 0.10) 40%,
@@ -238,8 +259,8 @@ window#waybar {
 #battery:hover,
 #bluetooth:hover,
 #backlight:hover,
-#custom-light:hover,
-#custom-temperature:hover,
+box:hover > #custom-light,
+box:hover > #custom-temperature,
 #temperature:hover {
   background-image: linear-gradient(to bottom,
     alpha(@secondary, 0.20),
@@ -247,7 +268,7 @@ window#waybar {
     alpha(@secondary, 0) 75%);
 }
 
-#custom-gpu:hover,
+box:hover > #custom-gpu,
 #memory:hover {
   background-image: linear-gradient(to bottom,
     alpha(@tertiary, 0.20),

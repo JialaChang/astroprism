@@ -1,0 +1,35 @@
+@import url("colors.css");
+
+/* volume-popup: solid surface like quick-panel. The capsule slider is drawn in
+   capsule.rs, which reads the @define-color palette imported here. */
+
+* {
+  font-family: "JetBrains Nerd Font", "Iosevka Nerd Font";
+  font-size: 12px;
+  min-height: 0;
+  /* Fallback Adwaita shadows button text on hover, which reads as blur. */
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+window.volume-popup {
+  background-color: alpha(@surface_container, 0.97);
+  color: @on_surface;
+  border: 1px solid alpha(@outline_variant, 0.6);
+  border-radius: 24px;
+}
+
+.sink {
+  color: @on_surface_variant;
+  font-size: 10px;
+}
+
+.pct {
+  color: @on_surface;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+window.volume-popup.muted .pct {
+  color: @on_surface_variant;
+}

@@ -1,6 +1,6 @@
 // Cover art: fetching, decoding, scaling and rounding.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -9,8 +9,18 @@ use gdk_pixbuf::Pixbuf;
 use gtk::prelude::*;
 
 const ART_SIZE: i32 = 84;
-/// Corner rounding of the cover art, in pixels
-const ART_RADIUS: f64 = 12.0;
+/// Corner rounding of the cover art, in pixels: rounder while playing
+const ART_RADIUS_PAUSED: f64 = 12.0;
+const ART_RADIUS_PLAYING: f64 = 28.0;
+/// Radius morph, frame by frame; GTK3 CSS can't animate an image's clip.
+const MORPH_MS: f64 = 400.0;
+const MORPH_FRAME_MS: u64 = 16;
+
+/// Ease-out with a slight overshoot, like the CSS cubic-bezier(0.34, 1.3, 0.64, 1).
+fn ease_out_back(t: f64) -> f64 {
+    let c = 1.2;
+    1.0 + (c + 1.0) * (t - 1.0).powi(3) + c * (t - 1.0).powi(2)
+}
 
 /// "No cover" sentinel; matches no URL, so the next refresh retries.
 const ART_URL_NONE: &str = "\u{0}";
@@ -125,6 +135,12 @@ pub(crate) struct Art {
     url: Rc<RefCell<String>>,
     /// Downloaded cover bytes on their way back to the main thread.
     tx: glib::Sender<(String, Vec<u8>)>,
+    /// Square, unrounded cover; rounded on every paint.
+    cover: Rc<RefCell<Option<Pixbuf>>>,
+    radius: Rc<Cell<f64>>,
+    /// NaN until the first play state arrives, which then applies without animating.
+    target: Rc<Cell<f64>>,
+    morph: Rc<Cell<Option<glib::SourceId>>>,
 }
 
 impl Art {
@@ -140,6 +156,10 @@ impl Art {
             image,
             url: Rc::new(RefCell::new(ART_URL_NONE.to_string())),
             tx,
+            cover: Rc::new(RefCell::new(None)),
+            radius: Rc::new(Cell::new(ART_RADIUS_PAUSED)),
+            target: Rc::new(Cell::new(f64::NAN)),
+            morph: Rc::new(Cell::new(None)),
         };
         {
             let art = art.clone();
@@ -188,17 +208,64 @@ impl Art {
 
     /// Paint a cover that has finished loading, or fall back to the placeholder.
     fn apply(&self, url: &str, pixbuf: Option<Pixbuf>) {
-        match pixbuf.and_then(|p| round_pixbuf(&p, ART_RADIUS).or(Some(p))) {
-            Some(p) => self.image.set_from_pixbuf(Some(&p)),
-            None => {
-                self.image
-                    .set_from_icon_name(Some("audio-x-generic-symbolic"), gtk::IconSize::Dialog);
-                // Don't cache a failed download, so it retries next refresh.
-                if !url.is_empty() {
-                    self.url.replace(ART_URL_NONE.to_string());
-                }
-            }
+        self.cover.replace(pixbuf);
+        if self.paint() {
+            return;
         }
+        self.image
+            .set_from_icon_name(Some("audio-x-generic-symbolic"), gtk::IconSize::Dialog);
+        // Don't cache a failed download, so it retries next refresh.
+        if !url.is_empty() {
+            self.url.replace(ART_URL_NONE.to_string());
+        }
+    }
+
+    /// Draw the cover at the current radius; false when there is none.
+    fn paint(&self) -> bool {
+        let cover = self.cover.borrow();
+        let Some(p) = cover.as_ref() else {
+            return false;
+        };
+        let rounded = round_pixbuf(p, self.radius.get());
+        self.image.set_from_pixbuf(Some(rounded.as_ref().unwrap_or(p)));
+        true
+    }
+
+    /// Morph the corner radius to match the play state.
+    pub(crate) fn set_playing(&self, playing: bool) {
+        let target = if playing { ART_RADIUS_PLAYING } else { ART_RADIUS_PAUSED };
+        let first = self.target.get().is_nan();
+        if self.target.get() == target {
+            return;
+        }
+        self.target.set(target);
+        if let Some(id) = self.morph.take() {
+            id.remove();
+        }
+        if first {
+            self.radius.set(target);
+            self.paint();
+            return;
+        }
+
+        let from = self.radius.get();
+        let start = std::time::Instant::now();
+        let art = self.clone();
+        let id = glib::source::timeout_add_local(
+            Duration::from_millis(MORPH_FRAME_MS),
+            move || {
+                let t = (start.elapsed().as_secs_f64() * 1000.0 / MORPH_MS).min(1.0);
+                art.radius.set(from + (target - from) * ease_out_back(t));
+                art.paint();
+                if t >= 1.0 {
+                    art.morph.set(None);
+                    glib::ControlFlow::Break
+                } else {
+                    glib::ControlFlow::Continue
+                }
+            },
+        );
+        self.morph.set(Some(id));
     }
 }
 

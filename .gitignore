@@ -27,6 +27,8 @@ config/swaync/host.css
 target/
 programs/scrollstitch/scrollstitch
 programs/mpris-popup/mpris-popup
+programs/quick-panel/quick-panel
+programs/volume-popup/volume-popup
 
 # settings
 .vscode/

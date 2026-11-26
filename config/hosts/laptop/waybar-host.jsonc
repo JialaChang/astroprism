@@ -21,7 +21,6 @@
     "modules-right": [
         "group/sysstats",
         "battery",
-        "custom/theme-toggle",
         "custom/swaync",
         "tray"
     ]

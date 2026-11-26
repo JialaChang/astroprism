@@ -417,15 +417,15 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
--- mpris popup slides from the top; namespace set in mpris-popup ui.rs
+-- bar popups slide from the top; each sets its namespace in its ui.rs
 hl.layer_rule({
-	name = "mpris-popup-anim",
-	match = { namespace = "^mpris-popup$" },
+	name = "bar-popup-anim",
+	match = { namespace = "^(mpris-popup|quick-panel|volume-popup)$" },
 
 	animation = "slide",
 })
 
--- its volume side panel fades in beside it
+-- the mpris popup's volume side panel fades in beside it
 hl.layer_rule({
 	name = "mpris-popup-volume-anim",
 	match = { namespace = "^mpris-popup-volume$" },

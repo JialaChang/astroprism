@@ -31,7 +31,7 @@
     "custom/taskview": {
         "format": "",
         "tooltip": true,
-        "tooltip-format": "Workspace overview  (Super+Tab)",
+        "tooltip-format": "Workspace overview",
         "on-click": "pkill -SIGUSR1 hyprexpose"
     },
     "custom/wsdivider": {
@@ -63,9 +63,15 @@
         "format": "{}",
         "on-click": "kitty -e nvtop"
     },
+    // Quick-settings panel; class "awake" while keep-awake holds its inhibitor.
     "custom/nix": {
-        "format": "󰣇",
-        "tooltip": false
+        "exec": "~/.config/waybar/scripts/keep-awake.sh bar",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "format": "{}",
+        "tooltip": false,
+        "on-click": "~/.local/bin/quick-panel"
     },
     "battery": {
         "format": "{capacity}% {icon}",
@@ -140,7 +146,9 @@
             ]
         },
         "scroll-step": 1,
-        "on-click": "pavucontrol",
+        "tooltip": false,
+        "on-click": "~/.local/bin/volume-popup",
+        "on-click-right": "pavucontrol",
         "ignored-sinks": [
             "Easy Effects Sink"
         ]
@@ -227,13 +235,24 @@
             "on-click-right": "mode"
         }
     },
+    // swaync pushes its state; "alt" picks the icon, "class" the color.
     "custom/swaync": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
         "format": "{icon}",
         "format-icons": {
-            "default": "󰂚"
+            "none": "󰂚",
+            "notification": "󱅫",
+            "dnd-none": "󰂛",
+            "dnd-notification": "󰂛",
+            "inhibited-none": "󰂚",
+            "inhibited-notification": "󱅫",
+            "dnd-inhibited-none": "󰂛",
+            "dnd-inhibited-notification": "󰂛"
         },
-        "tooltip": false,
-        "on-click": "swaync-client -t"
+        "tooltip": true,
+        "on-click": "swaync-client -t",
+        "on-click-right": "swaync-client -d"
     },
     "custom/temperature": {
         "format": "{icon} ",

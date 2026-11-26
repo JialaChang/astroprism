@@ -354,6 +354,7 @@ fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
 /// Toggle the `paused` class, which mirrors `#mpris.paused` in the bar's stylesheet.
 fn set_paused_class(widgets: &Widgets, paused: bool) {
     set_class(&widgets.window, "paused", paused);
+    widgets.art.set_playing(!paused);
 }
 
 /// Pinned player, else the most recent playing one, else current, active, any.

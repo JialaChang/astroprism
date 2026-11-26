@@ -128,6 +128,16 @@ build_all() {
     "$ROOT_DIR/programs/mpris-popup/mpris-popup" \
     bash -c 'cargo build --release && cp target/release/mpris-popup mpris-popup' || failed=1
 
+  build quick-panel \
+    "$ROOT_DIR/programs/quick-panel" \
+    "$ROOT_DIR/programs/quick-panel/quick-panel" \
+    bash -c 'cargo build --release && cp target/release/quick-panel quick-panel' || failed=1
+
+  build volume-popup \
+    "$ROOT_DIR/programs/volume-popup" \
+    "$ROOT_DIR/programs/volume-popup/volume-popup" \
+    bash -c 'cargo build --release && cp target/release/volume-popup volume-popup' || failed=1
+
   return $failed
 }
 
@@ -227,6 +237,8 @@ deploy_all() {
   deploy "$ROOT_DIR/local/bin/prime-run" "$HOME/.local/bin/prime-run" || failed=1
   deploy "$ROOT_DIR/local/bin/gpu-mode" "$HOME/.local/bin/gpu-mode" || failed=1
   deploy "$ROOT_DIR/programs/mpris-popup/mpris-popup" "$HOME/.local/bin/mpris-popup" || failed=1
+  deploy "$ROOT_DIR/programs/quick-panel/quick-panel" "$HOME/.local/bin/quick-panel" || failed=1
+  deploy "$ROOT_DIR/programs/volume-popup/volume-popup" "$HOME/.local/bin/volume-popup" || failed=1
   deploy "$ROOT_DIR/programs/scrollstitch/scrollstitch" "$HOME/.local/bin/scrollstitch" || failed=1
 
   deploy "$ROOT_DIR/bashrc" "$HOME/.bashrc" || failed=1

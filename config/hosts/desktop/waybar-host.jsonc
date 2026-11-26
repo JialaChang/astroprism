@@ -20,7 +20,6 @@
     ],
     "modules-right": [
         "group/sysstats",
-        "custom/theme-toggle",
         "custom/swaync",
         "tray"
     ]
