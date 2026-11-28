@@ -27,6 +27,7 @@ fcitx5-configtool
 fd
 firefox
 fzf
+ggml-cuda
 git
 github-cli
 go
@@ -54,6 +55,7 @@ libva-intel-driver
 linux
 linux-firmware
 linux-headers
+llama-cpp
 mpv
 nano
 neovide
@@ -121,6 +123,7 @@ xf86-video-amdgpu
 xf86-video-ati
 xf86-video-nouveau
 yazi
+ydotool
 yt-dlp
 zip
 zoxide
@@ -128,4 +131,4 @@ zram-generator
 zsh
 zsh-autosuggestions
 zsh-syntax-highlighting
-# Exported on 2026-11-26_23:34
+# Exported on 2026-11-28_13:25

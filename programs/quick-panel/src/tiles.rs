@@ -1,5 +1,6 @@
 // Tiles: every executable in TILES_DIR, sorted by file name.
-// `<tile> status` prints {"icon","label","sub","active","close"}; `<tile> toggle` acts.
+// `<tile> status` prints {"icon","label","sub","active","close","extra"}; `<tile> toggle` acts.
+// Optional "extra": {"icon","active"} adds a small button that runs `<tile> extra`.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
@@ -15,6 +16,12 @@ pub(crate) struct Status {
     pub active: bool,
     /// Close the panel on click, e.g. for actions that restart waybar.
     pub close: bool,
+    pub extra: Option<Extra>,
+}
+
+pub(crate) struct Extra {
+    pub icon: String,
+    pub active: bool,
 }
 
 impl Status {
@@ -26,6 +33,7 @@ impl Status {
             sub: "broken".into(),
             active: false,
             close: false,
+            extra: None,
         }
     }
 }
@@ -63,13 +71,19 @@ pub(crate) fn status(path: &std::path::Path) -> Status {
         sub: text("sub").unwrap_or_default(),
         active: flag("active"),
         close: flag("close"),
+        extra: json.get("extra").and_then(|e| {
+            Some(Extra {
+                icon: e.get("icon")?.as_str()?.to_string(),
+                active: e.get("active").and_then(|v| v.as_bool()).unwrap_or(false),
+            })
+        }),
     }
 }
 
-/// Runs `<tile> toggle` without blocking; `done` fires once it exits.
-pub(crate) fn toggle(path: &std::path::Path, done: impl FnOnce() + 'static) {
+/// Runs `<tile> <action>` without blocking; `done` fires once it exits.
+pub(crate) fn run(path: &std::path::Path, action: &str, done: impl FnOnce() + 'static) {
     let child = Command::new(path)
-        .arg("toggle")
+        .arg(action)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

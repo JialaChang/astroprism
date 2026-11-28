@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pause media, then lock. Every lock path goes through here.
+# Every lock path goes through here.
 # Flags: --from-rofi (wait for rofi's frame to clear), --reuse-shot (relock.sh).
 
 set -uo pipefail
@@ -15,9 +15,6 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-
-# Skipped on --reuse-shot: already paused, and a slow player would stall the relock.
-[ "$reuse_shot" = false ] && command -v playerctl >/dev/null && playerctl pause 2>/dev/null
 
 # Its frame lingers, so give the compositor time to redraw or grim catches it.
 [ "$from_rofi" = true ] && sleep 0.2

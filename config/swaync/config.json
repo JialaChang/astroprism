@@ -39,6 +39,12 @@
       "app-name": "Spotify"
     }
   },
+  "notification-action-filter": {
+    "nm-applet-dont-show": {
+      "use-regex": true,
+      "text-matcher": "Don.t show this message again"
+    }
+  },
   "widgets": [
     "title",
     "dnd",

@@ -90,15 +90,25 @@ icon bubble, then a label over a state line; an active tile and its bubble morph
 Tiles are not compiled in. Each executable in `config/waybar/quick-panel/tiles/` is one tile, ordered by
 file name. The panel runs `<tile> status`, which prints
 `{"icon": "…", "label": "…", "sub": "…", "active": bool, "close": bool}` (`sub` is the optional state
-line, e.g. "On" or "Dark"), and runs `<tile> toggle` on click. Toggles
-run off the GTK main loop and the tile re-reads its status when the toggle exits. `close: true` means the
-panel closes and the toggle runs detached in its own session, for actions like the theme switch that
-restart waybar. To add a feature, drop a new script in that directory; no rebuild is needed.
+line, e.g. "On" or "Dark"), and runs `<tile> toggle` on click. An optional
+`"extra": {"icon": "…", "active": bool}` puts a small button on the tile's right end that runs
+`<tile> extra`. Actions run off the GTK main loop and the tile re-reads its status when one exits.
+`close: true` means the panel closes and the toggle runs detached in its own session, for actions like the
+theme switch that restart waybar. To add a feature, drop a new script in that directory; no rebuild is
+needed.
 
 Keep-awake (`config/waybar/scripts/keep-awake.sh`) holds a `systemd-inhibit --what=idle:sleep`, which
-hypridle honours, so the screen is not dimmed or locked and the machine does not suspend. Closing the lid
-still suspends. While the inhibitor is held, the Arch icon turns `@tertiary` (it is refreshed by `signal: 8`);
-the icon has no tooltip, so the colour is the only sign.
+hypridle honours, so the screen is not dimmed or locked and the machine does not suspend. While the
+inhibitor is held, the Arch icon turns `@tertiary` (it is refreshed by `signal: 8`); the icon has no
+tooltip, so the colour is the only sign.
+
+Closing the lid still suspends, because logind ignores `sleep` inhibitors for it. On a machine with a lid
+the tile gets an extra button that holds a second `handle-lid-switch` inhibitor; it is released when
+keep-awake is turned off. While it is held, Hyprland's lid binds run `config/hypr/scripts/lid.sh`, which
+locks and blanks the internal panel on close and wakes it on open.
+
+Media is paused only before suspend (`presleep.sh`); locking by hand, on idle or on lid close leaves it
+playing.
 
 ## Waybar volume popup
 

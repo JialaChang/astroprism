@@ -11,7 +11,7 @@ use crate::tiles;
 
 const HIDE_DELAY_MS: u64 = 3000;
 const COLUMNS: u32 = 2;
-const POPUP_WIDTH: i32 = 340;
+const POPUP_WIDTH: i32 = 380;
 const POWERMENU: &str = "~/.config/rofi/applets/bin/powermenu.sh";
 const POPUP_TOP_MARGIN: i32 = 10;
 /// The Arch icon is the bar's leftmost module.
@@ -44,7 +44,10 @@ fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
 #[derive(Clone)]
 struct Tile {
     path: Rc<PathBuf>,
+    /// The button with the extra button floating over its right end.
+    root: gtk::Overlay,
     button: gtk::Button,
+    extra: gtk::Button,
     icon: gtk::Label,
     label: gtk::Label,
     sub: gtk::Label,
@@ -80,9 +83,23 @@ impl Tile {
         row.pack_start(&text, true, true, 0);
         button.add(&row);
 
+        let extra = gtk::Button::new();
+        extra.set_relief(gtk::ReliefStyle::None);
+        extra.set_halign(gtk::Align::End);
+        extra.set_valign(gtk::Align::Center);
+        extra.style_context().add_class("extra");
+        // Visibility follows the status, not show_all().
+        extra.set_no_show_all(true);
+
+        let root = gtk::Overlay::new();
+        root.add(&button);
+        root.add_overlay(&extra);
+
         let tile = Tile {
             path: Rc::new(path),
+            root,
             button,
+            extra,
             icon,
             label,
             sub,
@@ -92,6 +109,8 @@ impl Tile {
 
         let t = tile.clone();
         tile.button.connect_clicked(move |_| t.clicked());
+        let t = tile.clone();
+        tile.extra.connect_clicked(move |_| t.run("extra"));
         tile
     }
 
@@ -103,6 +122,13 @@ impl Tile {
         self.sub.set_visible(!s.sub.is_empty());
         set_class(&self.button, "active", s.active);
         self.close.set(s.close);
+
+        set_class(&self.button, "has-extra", s.extra.is_some());
+        self.extra.set_visible(s.extra.is_some());
+        if let Some(extra) = s.extra {
+            self.extra.set_label(&extra.icon);
+            set_class(&self.extra, "active", extra.active);
+        }
     }
 
     fn clicked(&self) {
@@ -111,17 +137,21 @@ impl Tile {
             gtk::main_quit();
             return;
         }
-        // Ignore clicks while the last toggle is still running.
-        if !self.button.is_sensitive() {
+        self.run("toggle");
+    }
+
+    fn run(&self, action: &str) {
+        // Ignore clicks while the last action is still running.
+        if !self.root.is_sensitive() {
             return;
         }
-        self.button.set_sensitive(false);
+        self.root.set_sensitive(false);
         set_class(&self.button, "busy", true);
         let t = self.clone();
-        tiles::toggle(&self.path, move || {
+        tiles::run(&self.path, action, move || {
             t.refresh();
             set_class(&t.button, "busy", false);
-            t.button.set_sensitive(true);
+            t.root.set_sensitive(true);
         });
     }
 }
@@ -224,7 +254,7 @@ pub(crate) fn build_window() -> gtk::Window {
     }
     for path in paths {
         let tile = Tile::new(path);
-        grid.add(&tile.button);
+        grid.add(&tile.root);
     }
     // FlowBox children grab focus and draw a highlight; tiles are the targets.
     for child in grid.children() {
