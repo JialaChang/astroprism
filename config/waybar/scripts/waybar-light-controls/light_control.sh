@@ -1,31 +1,32 @@
-#!/bin/bash
-
-MODE="$1"
+#!/usr/bin/env bash
+set -uo pipefail
+# Author: JialaChang
+# Screen gamma through hyprsunset: scroll adjusts, click resets.
 
 CONFIG="$HOME/.config/waybar/scripts/waybar-light-controls/default_values/default_light.conf"
-light=$(<"$CONFIG")                                                                         
+# custom/light's "signal"
+BAR_SIGNAL=9
+MIN=20
+DEFAULT=100
+STEP=5
 
+MODE="${1:-status}"
 
-if [ "$MODE" == "up" ]; then
+light=$(<"$CONFIG")
 
-        light=$((light + 1))
-        if [ "$light" -gt 100 ]; then
-                light=100
-        fi
+case "$MODE" in
+    up)    light=$((light + STEP)) ;;
+    down)  light=$((light - STEP)) ;;
+    reset) light=$DEFAULT ;;
+esac
 
-elif [ "$MODE" == "down" ]; then
+[ "$light" -gt "$DEFAULT" ] && light=$DEFAULT
+[ "$light" -lt "$MIN" ] && light=$MIN
+echo "$light" > "$CONFIG"
 
-        light=$((light - 1))
-        if [ "$light" -lt 20 ]; then
-                light=20
-        fi     
+# Pushed on status too, so a waybar restart re-syncs the daemon with the stored value.
+hyprctl hyprsunset gamma "$light" >/dev/null 2>&1
 
-elif [ "$MODE" == "reset" ]; then
+printf '{"percentage":%d,"tooltip":"Gamma %d%%"}\n' "$light" "$light"
 
-        light=100
-
-fi
-echo "$light" > "$CONFIG"             
-echo "$light"
-
-hyprctl hyprsunset gamma "$light" > /dev/null 2>&1
+[ "$MODE" = status ] || pkill -RTMIN+"$BAR_SIGNAL" waybar

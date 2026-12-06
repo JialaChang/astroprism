@@ -19,6 +19,14 @@
         ]
     },
     // One pill: the group draws the surface, its modules are transparent.
+    "group/display": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/light",
+            "custom/temperature"
+        ]
+    },
+    // One pill: the group draws the surface, its modules are transparent.
     "group/workspaces-bar": {
         "orientation": "horizontal",
         "modules": [
@@ -254,26 +262,42 @@
         "on-click": "swaync-client -t",
         "on-click-right": "swaync-client -d"
     },
+    // hyprsunset color temperature; the script signals the bar after each step.
     "custom/temperature": {
-        "format": "{icon} ",
-        "format-source": "{icon} ",
-        "tooltip": false,
+        "exec": "~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh status",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 10,
+        "format": "{icon}",
         "format-icons": [
-            "○"
+            "󰖔",
+            "󰖚",
+            "󰖨"
         ],
-        "on-click": "bash ~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh reset",
-        "on-scroll-up": "bash ~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh up",
-        "on-scroll-down": "bash ~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh down"
+        "tooltip": true,
+        "smooth-scrolling-threshold": 1,
+        "on-click": "~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh reset",
+        "on-scroll-up": "~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh up",
+        "on-scroll-down": "~/.config/waybar/scripts/waybar-light-controls/temperature_control.sh down"
     },
+    // hyprsunset gamma; the script signals the bar after each step.
     "custom/light": {
-        "format": "{icon} ",
-        "format-source": "{icon} ",
-        "tooltip": false,
+        "exec": "~/.config/waybar/scripts/waybar-light-controls/light_control.sh status",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 9,
+        "format": "{icon}",
         "format-icons": [
-            "●"
+            "󱩎",
+            "󱩐",
+            "󱩒",
+            "󱩔",
+            "󰛨"
         ],
-        "on-click": "bash ~/.config/waybar/scripts/waybar-light-controls/light_control.sh reset",
-        "on-scroll-up": "bash ~/.config/waybar/scripts/waybar-light-controls/light_control.sh up",
-        "on-scroll-down": "bash ~/.config/waybar/scripts/waybar-light-controls/light_control.sh down"
+        "tooltip": true,
+        "smooth-scrolling-threshold": 1,
+        "on-click": "~/.config/waybar/scripts/waybar-light-controls/light_control.sh reset",
+        "on-scroll-up": "~/.config/waybar/scripts/waybar-light-controls/light_control.sh up",
+        "on-scroll-down": "~/.config/waybar/scripts/waybar-light-controls/light_control.sh down"
     }
 }

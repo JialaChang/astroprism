@@ -34,9 +34,8 @@ window#waybar {
 #tray,
 #custom-nix,
 #custom-swaync,
-#custom-light,
-#custom-temperature,
 #custom-theme-toggle,
+#display,
 #cava,
 #mpris,
 #workspaces-bar {
@@ -163,6 +162,31 @@ window#waybar {
   background-color: alpha(@on_surface, 0.1);
 }
 
+#display {
+  border-top: 3px solid @secondary;
+  padding: 0 2px;
+}
+
+/* Transparent inside the pill; each control keeps its own rounded hover. */
+#display #custom-light,
+#display #custom-temperature {
+  background-color: transparent;
+  background-image: none;
+  color: @on_surface_variant;
+  margin: 2px;
+  padding: 2px 8px;
+  border-top: none;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+#display box:hover > #custom-light,
+#display box:hover > #custom-temperature {
+  background-color: alpha(@secondary, 0.15);
+  color: @secondary;
+}
+
 #pulseaudio {
   border-top: 3px solid @primary;
   font-weight: bold;
@@ -185,8 +209,6 @@ window#waybar {
   font-weight: bold;
 }
 
-#custom-light,
-#custom-temperature,
 #backlight {
   border-top: 3px solid @secondary;
   font-weight: bold;
@@ -259,8 +281,6 @@ box:hover > #custom-swaync {
 #battery:hover,
 #bluetooth:hover,
 #backlight:hover,
-box:hover > #custom-light,
-box:hover > #custom-temperature,
 #temperature:hover {
   background-image: linear-gradient(to bottom,
     alpha(@secondary, 0.20),

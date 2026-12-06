@@ -8,11 +8,17 @@ bluez-utils
 brightnessctl
 btop
 cava
+clang
+cmake
 cmatrix
 discord
+docker
+docker-compose
 dolphin
+dosfstools
 dunst
 efibootmgr
+ethtool
 expac
 eza
 fastfetch
@@ -23,16 +29,21 @@ fcitx5-qt
 fd
 firefox
 fzf
+ggml-cuda
 git
+github-cli
+go
 grim
 grub
 grub-theme-vimix
 gst-plugin-pipewire
 gum
 htop
+hypridle
 hyprland
 hyprlock
 hyprpaper
+hyprpicker
 hyprsunset
 imagemagick
 imv
@@ -47,6 +58,7 @@ libva-intel-driver
 linux
 linux-firmware
 linux-headers
+llama-cpp
 mpv
 nano
 neovide
@@ -62,8 +74,10 @@ nvidia-open-dkms
 nvidia-settings
 nvidia-utils
 nvtop
+openbsd-netcat
 os-prober
 otf-codenewroman-nerd
+pacman-contrib
 pavucontrol
 pipewire
 pipewire-alsa
@@ -71,10 +85,12 @@ pipewire-jack
 pipewire-pulse
 polkit-gnome
 polkit-kde-agent
+python-pip
 qt5-wayland
 qt6-wayland
 resvg
 rofi
+rsync
 rust
 rust-src
 sddm
@@ -84,6 +100,8 @@ sof-firmware
 starship
 sudo
 swaync
+tailscale
+trash-cli
 ttf-dejavu
 ttf-jetbrains-mono-nerd
 ttf-liberation
@@ -92,6 +110,7 @@ unzip
 uv
 uwsm
 vim
+vnstat
 vulkan-intel
 vulkan-nouveau
 vulkan-radeon
@@ -108,9 +127,11 @@ xf86-video-amdgpu
 xf86-video-ati
 xf86-video-nouveau
 yazi
+yt-dlp
+zip
 zoxide
 zram-generator
 zsh
 zsh-autosuggestions
 zsh-syntax-highlighting
-# Exported on 2026-08-14_23:09
+# Exported on 2026-12-06_22:38

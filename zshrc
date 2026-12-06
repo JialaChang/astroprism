@@ -1,6 +1,9 @@
 # Path
 export PATH="$HOME/.local/bin:$PATH"
 
+# Local environment variables
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
 # Completion
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select

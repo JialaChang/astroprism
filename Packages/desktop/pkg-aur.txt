@@ -1,9 +1,13 @@
 claude-code
+claude-desktop
 clipse
+google-chrome
 hyprexpose-git
 matugen-bin
+mihomo-party-bin
+oh-my-posh
 sddm-astronaut-theme
 spotify
 visual-studio-code-bin
 yay
-# Exported on 2026-08-14_23:09
+# Exported on 2026-12-06_22:38
